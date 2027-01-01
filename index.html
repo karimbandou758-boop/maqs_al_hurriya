@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script>document.documentElement.className+=" js";</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -244,10 +245,74 @@
   .sticky-cta .btn{flex:1;padding:14px}
   @media (max-width:760px){ .sticky-cta{display:flex} }
 
+
+  /* ---- حركات مستوحاة من مكتبات الواجهات: Liquid Glass / NumberFlow / Magic UI / Motion (Vanilla) ---- */
+  /* Liquid Glass: بطاقات خدمات زجاجية فوق توهّج ذهبي-أخضر خفيف */
+  .menu{position:relative;background:transparent;border:0;box-shadow:none;overflow:visible}
+  .menu::before{
+    content:"";position:absolute;inset:-20px 0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(420px 220px at 85% 0%, rgba(233,196,106,.34), transparent 65%),
+      radial-gradient(480px 260px at 8% 100%, rgba(16,80,61,.30), transparent 65%),
+      radial-gradient(300px 200px at 50% 40%, rgba(185,138,47,.16), transparent 70%);
+    filter:blur(18px);
+  }
+  .menu-row{
+    background:color-mix(in srgb, var(--surface) 74%, transparent);
+    backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);
+    border:1px solid rgba(255,255,255,.65);
+    border-radius:16px;margin:8px;padding:20px 22px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 10px 26px rgba(12,59,46,.10);
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .menu-row:last-child{border-bottom:1px solid rgba(255,255,255,.65)}
+  .menu-row:hover{
+    background:color-mix(in srgb, var(--surface) 88%, transparent);
+    border-color:rgba(233,196,106,.75);transform:translateY(-2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 16px 34px rgba(12,59,46,.16);
+  }
+  .menu-row:active{transform:scale(.995)}
+  @media (prefers-color-scheme: dark){
+    .menu-row{border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 10px 26px rgba(0,0,0,.35)}
+    .menu-row:hover{border-color:rgba(233,196,106,.55)}
+  }
+  /* Liquid Glass: ملخّص الحجز الزجاجي فوق الخلفية الخضراء */
+  .summary{
+    backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+    border:1px solid rgba(233,196,106,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 18px 40px rgba(0,0,0,.25);
+  }
+  /* Magic UI: لمعة ذهبية تمرّ على الأزرار عند اللمس/التحويم */
+  .btn-wa,.pick{position:relative;overflow:hidden}
+  .btn-wa::after,.pick::after{
+    content:"";position:absolute;top:0;bottom:0;width:40%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:translateX(-220%) skewX(-18deg);transition:transform .6s ease;
+  }
+  .btn-wa:hover::after,.pick:hover::after{transform:translateX(320%) skewX(-18deg)}
+  .pick:active{transform:scale(.96)}
+  /* Motion: دخول متدرّج لعناصر البطل */
+  @keyframes heroUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .hero .open-badge,.hero h1,.hero p.lead,.hero .hero-cta,.hero .hero-facts{animation:heroUp .7s cubic-bezier(.22,1,.36,1) both}
+  .hero h1{animation-delay:.08s}
+  .hero p.lead{animation-delay:.16s}
+  .hero .hero-cta{animation-delay:.24s}
+  .hero .hero-facts{animation-delay:.32s}
+  .hero-photo{animation:heroUp .8s cubic-bezier(.22,1,.36,1) .15s both}
+  /* Motion: ظهور الأقسام عند التمرير (مخفية فقط عند وجود JS) */
+  .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+  .js .reveal.in{opacity:1;transform:none}
+  /* NumberFlow: أرقام أسعار ثابتة العرض أثناء العدّ */
+  .price-num{font-variant-numeric:tabular-nums}
+  /* Magic UI: نبضة خفيفة لسعر الملخّص عند تغيير الخدمة */
+  @keyframes pricePop{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+  #sumPrice.pop{animation:pricePop .3s ease}
+
   .btn[aria-disabled="true"]{opacity:.45;pointer-events:none;box-shadow:none}
 </style>
 </head>
 <body>
+<!-- v3-motion 2027-01-01: Liquid Glass + NumberFlow + Magic UI (Vanilla CSS/JS) -->
 
 <div class="pole" aria-hidden="true"></div>
 
@@ -508,7 +573,7 @@
     left.appendChild(h);
     left.appendChild(el("p","desc",s.desc+" • حوالي "+s.mins+" دقيقة"));
     var price=el("div","price");
-    price.innerHTML=s.price+' <small>دج</small>';
+    price.innerHTML='<span class="price-num" data-price="'+s.price+'">0</span> <small>دج</small>';
     var btn=el("button","pick","احجزها");
     btn.type="button";
     btn.addEventListener("click",function(){
@@ -607,7 +672,9 @@
     document.getElementById("sumService").textContent=state.service.name;
     document.getElementById("sumDay").textContent=state.day ? state.day.full : "—";
     document.getElementById("sumTime").textContent=state.time!=null ? fmtHour(state.time) : "—";
-    document.getElementById("sumPrice").textContent=state.service.price+" دج";
+    var sp=document.getElementById("sumPrice");
+    sp.textContent=state.service.price+" دج";
+    sp.classList.remove("pop"); void sp.offsetWidth; sp.classList.add("pop");
     var name=nameInput.value.trim();
     var msg="السلام عليكم، نحب نحجز موعد في محل مقص الحرية ✂️\n"
       +"• الخدمة: "+state.service.name+" ("+state.service.price+" دج)\n"
@@ -646,6 +713,39 @@
     else if(cur<r[0]) txt.textContent="يفتح اليوم على "+fmtHour(r[0])+" — احجز من درك";
     else txt.textContent="سدّينا لليوم — احجز موعدك لغدوة";
   })();
+
+  /* ---- حركات: ظهور عند التمرير + عدّ الأسعار (Motion / NumberFlow) ---- */
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function countUp(elm){
+    var target=+elm.getAttribute("data-price");
+    if(reduceMotion || !target){ elm.textContent=target; return; }
+    var start=null, dur=700;
+    function step(ts){
+      if(!start) start=ts;
+      var p=Math.min((ts-start)/dur,1);
+      var e=1-Math.pow(1-p,3);
+      elm.textContent=Math.round(target*e);
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var t=en.target;
+        if(t.classList.contains("reveal")) t.classList.add("in");
+        t.querySelectorAll(".price-num").forEach(countUp);
+        if(t.classList && t.classList.contains("price-num")) countUp(t);
+        io.unobserve(t);
+      });
+    },{threshold:.2});
+    document.querySelectorAll(".reveal").forEach(function(n){ io.observe(n); });
+    document.querySelectorAll(".menu-row").forEach(function(n){ io.observe(n); });
+  }else{
+    document.querySelectorAll(".reveal").forEach(function(n){ n.classList.add("in"); });
+    document.querySelectorAll(".price-num").forEach(countUp);
+  }
 
   renderServiceChips();
   renderDayChips();
